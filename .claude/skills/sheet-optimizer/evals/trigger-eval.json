@@ -1,0 +1,22 @@
+{
+  "skill": "sheet-optimizer",
+  "description": "Trigger evals: queries that should and should not activate sheet-optimizer.",
+  "positive": [
+    "Lay out these plywood parts on 4x8 sheets for me.",
+    "Can I get the four 4-ft benches out of three sheets instead of four?",
+    "What order should I make the cuts in to break down these sheets?",
+    "I have a 24 x 48 offcut on the rack — use that before buying a sheet.",
+    "What does it cost me in plywood if the grain has to run lengthwise on the tops?",
+    "I cut a divider a quarter inch short. Can I still get one out of what's left?",
+    "Give me a layout that leaves one big usable offcut."
+  ],
+  "negative": [
+    "Does this cut list actually close on 36 inches?",
+    "Design me a mudroom bench from scratch.",
+    "Render the print-ready build guide for this project.",
+    "Which of my tools are still unconfirmed?",
+    "How do I keep the cubby openings equal during glue-up?",
+    "How many 2x4s do I need for the bases?"
+  ],
+  "notes": "Positives are all about WHERE sheet parts come from: layout, sheet count, cut order, offcut reuse, grain-lock cost, re-plan after a mis-cut. Negatives belong to cut-verifier (numbers close; 1-D stick yield), build-planner (design), guide-renderer (guides), shop-inventory (tools), build-companion (technique)."
+}

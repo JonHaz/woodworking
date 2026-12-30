@@ -23,7 +23,8 @@ Checks:
   N (numbers vs spec):      N-FINISHED finished dims, N-KERF kerf stated, N-STOCK every
      stock dimension appears on the page.
   G (geometry vs spec):     G-SCALE derive a cut diagram's scale from its sheet outline,
-     G-RIP every rip_plan crosscut appears as a drawn rect at that scale.
+     G-RIP every rip_plan crosscut appears as a drawn rect at that scale,
+     G-LAYOUT every sheet_stock.layout placement is drawn on its own sheet's figure.
 
 Parsing note: the masters are quirks-mode fragments (no doctype/html/head/body, an
 undefined &nbsp;, raw & in the fonts URL), so xml.etree cannot read them. Structure is
@@ -154,6 +155,7 @@ _VIEWBOX = _ATTR("viewBox")
 _WIDTH = _ATTR("width")
 _HEIGHT = _ATTR("height")
 _DATASCALE = _ATTR("data-scale")
+_DATASHEET = _ATTR("data-sheet")
 _RECT = re.compile(r"<rect\b[^>]*>", re.I)
 
 
@@ -374,6 +376,56 @@ def check_geometry(spec: dict, blocks: list[str]) -> list[dict]:
     return out
 
 
+def check_layout_drawn(spec: dict, blocks: list[str]) -> list[dict]:
+    """When the spec carries a `sheet_stock.layout` (from sheet-optimizer), check each
+    sheet per-figure: the figure tagged data-sheet="N" must draw every placement of
+    sheet N as a rect at the figure's declared data-scale. Unlike G-RIP this is not a
+    union across figures — the layout records which sheet each part lands on."""
+    out = []
+    layout = (spec.get("sheet_stock") or {}).get("layout")
+    if not layout:
+        return out
+    figures: dict = {}
+    for i, b in enumerate(blocks, 1):
+        tag = svg_tag(b)
+        ds, sc = _DATASHEET.search(tag), _DATASCALE.search(tag)
+        if not (ds and sc):
+            continue
+        try:
+            scale = float(sc.group(1))
+            nums = [int(n) for n in ds.group(1).split(",") if n.strip()]
+        except ValueError:
+            continue
+        if scale <= 0:
+            continue
+        for n in nums:
+            figures[n] = (i, scale, rects(b))
+    for sheet in layout.get("sheets", []):
+        idx = sheet.get("index")
+        if idx not in figures:
+            out.append(finding("G-LAYOUT", "warn", f"sheet {idx}",
+                               "no figure carries data-sheet for this sheet with a data-scale; "
+                               "its layout is not drawn (or not machine-checkable)"))
+            continue
+        i, scale, rs = figures[idx]
+        pool = [(w / scale, h / scale) for (w, h) in rs]
+        missing = []
+        for pl in sheet.get("placements", []):
+            a, b_ = float(pl["dy"]), float(pl["dx"])
+            for j, (w, h) in enumerate(pool):
+                if ((abs(w - a) <= TOL and abs(h - b_) <= TOL)
+                        or (abs(w - b_) <= TOL and abs(h - a) <= TOL)):
+                    del pool[j]
+                    break
+            else:
+                missing.append(f"{pl.get('part')} {a:g}x{b_:g}")
+        if missing:
+            out.append(finding("G-LAYOUT", "warn", f"figure {i} (sheet {idx})",
+                               f"{len(missing)} placement(s) not drawn at {scale:g} px/in: "
+                               + ", ".join(missing[:5])))
+    return out
+
+
 def check_schema_gaps(spec: dict) -> list[dict]:
     """Census of what the render gate *cannot* check because the spec lacks the field.
     This is the evidence base for the Stage 4 schema extension — each info finding is a
@@ -426,6 +478,7 @@ def run(spec: dict, source: str) -> list[dict]:
     findings += check_kerf(spec, pool)
     findings += check_stock(spec, pool)
     findings += check_geometry(spec, blocks)
+    findings += check_layout_drawn(spec, blocks)
     findings += check_schema_gaps(spec)
     return findings
 

@@ -33,17 +33,23 @@ base after a build — that is `shop-close-out`.
 3. **Design, then emit a structured spec.** Produce the design and express it as the
    JSON spec defined in `references/spec-schema.md`: every W/D/H stack-up, every
    captured panel, and the actual stock on hand. Save it in the project's `design/` folder.
-4. **Gate on `cut-verifier` — do not present anything until it passes.** Spawn the
+4. **Lay out the sheet goods with `sheet-optimizer`.** Give every sheet part an `id`, add
+   `grain` locks for show faces, list on-hand sheet offcuts as `sheet_stock.on_hand`, then run
+   `python3 .claude/skills/sheet-optimizer/scripts/optimize_sheets.py <spec.json>`. Show Jon
+   the options (sheets · cuts · setups · largest offcut), then `--pick K --apply <spec.json>`
+   to write the chosen layout and the sheet `count` into the spec. The sheet count is firm
+   only because a layout earns it — never hand-author a sheet layout or guess the count.
+5. **Gate on `cut-verifier` — do not present anything until it passes.** Spawn the
    `cut-verifier` agent (or run its script) on the spec. If it exits `1`, fix the design
    using the corrected numbers it returns and re-run. Only an `exit 0` spec earns a cut list.
-5. **Delegate the guides to `guide-renderer`.** Hand the passing spec to the
+6. **Delegate the guides to `guide-renderer`.** Hand the passing spec to the
    `guide-renderer` agent, which produces **one self-contained HTML master build
    document per size/variant** (shopping list, to-scale cut diagrams, the build +
    assembly sequence, and safety — all in one file).
-6. **Write the dimensioned markdown spec** to `projects/<year>-<name>/design/` and the
+7. **Write the dimensioned markdown spec** to `projects/<year>-<name>/design/` and the
    guides to `projects/<year>-<name>/guides/`. Separate firm counts from estimates and
    flag safety callouts (two-person lifts, mechanical top fastening, stacking limits).
-7. **Point to the next step.** After a build milestone, `shop-close-out` updates the
+8. **Point to the next step.** After a build milestone, `shop-close-out` updates the
    knowledge base so the design compounds.
 
 ## Reference map
@@ -54,6 +60,7 @@ base after a build — that is `shop-close-out`.
 | `knowledge/shop/materials-on-hand.md` | Every design — allocate on-hand first. |
 | `knowledge/methods/lessons-learned.md` | Every design — apply the relevant lessons. |
 | `references/spec-schema.md` | When emitting the spec to verify (mirrors cut-verifier's contract). |
+| `.claude/skills/sheet-optimizer/SKILL.md` | When the design has sheet goods — layout, sheet count, cut order. |
 | `projects/2026-stackable-cubby-benches/guides/` | The house style `guide-renderer` matches (the per-size masters). |
 
 ## Common output template

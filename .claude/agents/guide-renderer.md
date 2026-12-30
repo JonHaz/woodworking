@@ -56,7 +56,9 @@ assemble → safety):
 3. **Shopping list** — check-off boxes; FIRM counts (sheets, sticks) separated from
    ESTIMATES (screws, glue, pads); name the on-hand stock consumed so nothing is re-bought.
 4. **Plywood** — per-unit and whole-run cut lists + to-scale sheet cut diagram(s) +
-   a yield check. State each figure's scale explicitly; scales are per-figure and
+   a yield check. When the spec carries a `sheet_stock.layout`, embed the figures from
+   `sheet-optimizer --format svg` instead of drawing sheets by hand, and render its
+   `cut_sequence` as the cut order. State each figure's scale explicitly; scales are per-figure and
    legitimately differ (a 96-in sheet and a 1/8-in detail cannot share one). The
    rip/crosscut layout must match the spec's `rip_plan`.
 5. **Linear stock (2×4, etc.)** — cut list + to-scale cut-bar diagram + a one-unit

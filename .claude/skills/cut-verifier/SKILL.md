@@ -51,6 +51,7 @@ finished build into the knowledge base (that is `shop-close-out`).
 | `examples/cubby-bench-3ft.json` | A complete, passing reference spec to copy from. |
 | `examples/broken-shelf.json` | Shows what failing checks look like (captured + stack-up + yield). |
 | `scripts/verify_cutlist.py` | The check itself; run it, do not reimplement its math in prose. |
+| `.claude/skills/sheet-optimizer/references/layout-schema.md` | When the spec carries a `sheet_stock.layout` — what each layout field means. |
 
 ## Common output template
 
@@ -71,8 +72,12 @@ Report to Jon in this shape:
   shopping list adds new material the check says is unnecessary, that is a finding.
 - **Kerf is not optional.** ~1/8 in per cut is in the yield math; a plan that assumes
   zero kerf will short you on the tight rips (the 13.5-in divider strip is the classic).
-- **A passing area check is necessary, not sufficient** for sheet goods. If the layout
-  is tight, back it with a `rip_plan` or a to-scale cut diagram before buying.
+- **A passing area check is necessary, not sufficient** for sheet goods. Back the sheet
+  count with a `sheet_stock.layout` from `sheet-optimizer` (checked placement by placement)
+  or, for a hand plan, a `rip_plan`, before buying.
+- **A layout is checked, never trusted.** `check_layout` re-derives fit, kerf clearance,
+  grain and edge-to-edge cuttability from the placements; it ignores the layout's own
+  metrics and does not import the optimizer.
 
 ## Gotchas
 

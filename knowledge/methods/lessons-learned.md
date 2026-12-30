@@ -3,7 +3,7 @@ type: Playbook
 title: Build-planning lessons learned
 description: Hard-won rules from past projects; every new build plan must apply the relevant ones.
 tags: [methods, planning, cut-lists, safety]
-timestamp: 2026-07-21T00:00:00Z
+timestamp: 2026-12-30T00:00:00Z
 ---
 
 Each lesson records what went wrong (or almost did) and the rule that
@@ -93,3 +93,16 @@ freestanding build.)*
     with a tether (rare-earth magnets to an adjacent steel appliance), load
     discipline (weight to the back / over the legs), and feet at the footprint
     extremes. A wall behind arrests backward tip only.
+
+*(From building the sheet optimizer, December 2026 — run against both cubby-bench
+cut lists.)*
+
+18. **A sheet count is earned by a drawn, checked layout — not by area, and not by
+    a tidy rule of thumb.** The 4-ft cubby plan budgeted "one sheet per bench"
+    (4 sheets for four benches). Laid out part by part with kerf, the same parts
+    fit **3 sheets** with the tops, shelves and sides still running along the
+    sheet's grain: the per-bench rule leaves about a third of every sheet unused.
+    The opposite error is just as real — an area bound can pass a list that no
+    arrangement of straight cuts can produce. Lay sheet parts out with
+    `sheet-optimizer`, have `cut-verifier` check the placements independently, and
+    only then call the count firm.

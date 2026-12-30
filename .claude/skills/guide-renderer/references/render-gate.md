@@ -48,6 +48,10 @@ never derived here.
 - `G-RIP` (warn) — every `rip_plan` crosscut is drawn as a rect at the derived scale,
   somewhere across the diagrams. The check is a union across figures, not per-figure,
   because the schema does not record which sheet a strip lands on (see `G-GAP`).
+- `G-LAYOUT` (warn) — only when the spec carries a `sheet_stock.layout`. **Per sheet**, not
+  a union: the figure tagged `data-sheet="N"` must draw every placement of sheet N as a rect
+  at that figure's `data-scale`. Warns when a sheet has no such figure, or when placements
+  are missing from it. `sheet-optimizer --format svg` emits figures that satisfy it.
 - `G-GAP` (info) — the census of what the gate *cannot* check because the spec lacks the
   field: rip widths, part references on crosscuts, sheet indices, part ids. Each `G-GAP` is
   a requirement for the additive schema extension, not a defect.

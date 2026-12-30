@@ -25,7 +25,8 @@ Exit `0` = every check closes · `1` = one or more checks fail · `2` = bad spec
 | `captured_checks` | yes* | Captured-panel width/height checks (lesson #1). |
 | `parts` | recommended | Part list; `kind` drives the firm-vs-estimate split (lesson #4). |
 | `stick_stock` | if linear stock | 1-D cutting feasibility for 2x4s etc. (lesson #3). |
-| `sheet_stock` | if sheet goods | Sheet yield: area lower bound + optional rip-plan strip checks (lesson #3). |
+| `sheet_stock` | if sheet goods | Sheet yield: area lower bound + optional rip-plan strip checks (lesson #3), and an optional drawn `layout` checked placement by placement. |
+| `tool_profile` | optional | Saw capacities used by `sheet-optimizer` to name the tool for each cut step. Not checked here. |
 
 \* Provide whichever apply to the design. A spec with no checks passes trivially —
 so always include at least the `stackups` and `captured_checks` for a real design.
@@ -86,6 +87,33 @@ per part). For a strong check, add a `rip_plan`: each strip lists its crosscuts,
   "rip_plan": [ { "name": "17-in strip", "length": 96, "crosscuts": [36, 34.5, 14.25] } ]
 }
 ```
+
+## sheet_stock.layout — a drawn, checked sheet layout (sheet-optimizer)
+
+Additive and optional. `sheet-optimizer` proposes a layout and writes it here; the verifier
+then checks it **independently, from the placements alone** — it does not trust the
+layout's own strips, cut sequence or metrics. A layout is the strong sheet check: where
+the area bound says "not obviously impossible", a passing layout says "this is how it cuts".
+
+```json
+"sheet_stock": {
+  "sheet": [48, 96], "count": 4,
+  "on_hand": [ { "w": 13.5, "l": 63.25, "qty": 1 } ],
+  "parts": [ { "id": "top", "w": 36, "d": 17, "qty": 6, "grain": "w" } ],
+  "layout": { "sheets": [ { "index": 1, "source": "new", "size": [48, 96],
+      "placements": [ { "part": "top", "x": 0, "y": 0, "dx": 17, "dy": 36 } ] } ] }
+}
+```
+
+`x` runs across the sheet width, `y` along its length. A part is named by its `id`, else
+`name`, else `"<w>x<d>"`. `grain`: `"w"` = the part's `w` must run along the sheet length,
+`"d"` = its `d` must, `"any"` (default) = may be turned. Per sheet the verifier reports one
+`layout` finding, and fails it if a placement is the wrong size, runs off the sheet (or
+into `trim`), sits less than a kerf from a neighbour, is turned against its grain lock, or
+if the sheet cannot be separated by edge-to-edge cuts. It also fails if any part is not
+placed exactly `qty` times, an on-hand sheet matches no `on_hand` piece, or `count` is
+below the new sheets the layout uses. Full field list:
+`.claude/skills/sheet-optimizer/references/layout-schema.md`.
 
 ## parts — firm vs estimate (lesson #4)
 

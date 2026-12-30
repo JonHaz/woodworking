@@ -46,6 +46,11 @@ Work from `references/bench-playbook.md`. In brief:
    corrected downstream numbers. Then classify: absorbable (adjust a not-yet-cut
    part), re-cut (from on-hand stock if available), or redesign (hand back to
    `build-planner`). Give Jon the corrected number *and* the action.
+   For a **re-cut of a sheet part**, do not eyeball which offcut it comes from: measure
+   the stock actually left and run `sheet-optimizer` in re-plan mode
+   (`optimize_sheets.py <spec.json> --consumed <file.json>` with the good parts already
+   cut, the measured `on_hand`, and `allow_new: false`). `exit 0` = it finishes from what
+   is on the bench; `exit 1` = a sheet has to be bought. Verify the result as usual.
 6. **Flag safety at the moment it matters** — two-person lift, mechanical top
    fastening, stacking limits — before the step, not after.
 
