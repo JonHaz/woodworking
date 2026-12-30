@@ -140,6 +140,58 @@ def audit_materials(path):
     return findings
 
 
+_NUM = re.compile(r"(\d+(?:\.\d+)?)(?:\s+(\d+)\s*/\s*(\d+))?|(\d+)\s*/\s*(\d+)")
+
+
+def _inches(text):
+    """'13 1/2' / '13.5' / '3/4' -> float inches, or None."""
+    m = _NUM.search(text)
+    if not m:
+        return None
+    if m.group(4):
+        return int(m.group(4)) / int(m.group(5))
+    val = float(m.group(1))
+    if m.group(2):
+        val += int(m.group(2)) / int(m.group(3))
+    return val
+
+
+def sheet_offcuts(path):
+    """Measured sheet offcuts from the 'W x L' table, as sheet_stock.on_hand rows.
+
+    A row whose size does not parse is left out here; audit_materials already
+    reports it as unmeasured stock.
+    """
+    out = []
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    for headers, rows in parse_tables(text):
+        size_i = None
+        for i, h in enumerate(headers):
+            if re.search(r"w\s*[x×]\s*l\b", h, re.IGNORECASE):
+                size_i = i
+        if size_i is None:
+            continue
+        qty_i = _col_index(headers, "qty")
+        mat_i = _col_index(headers, "material")
+        for cells in rows:
+            if size_i >= len(cells):
+                continue
+            dims = [_inches(part) for part in _SEP.split(cells[size_i])]
+            if len(dims) != 2 or None in dims:
+                continue
+            qty = 1
+            if qty_i is not None and qty_i < len(cells) and cells[qty_i].strip().isdigit():
+                qty = int(cells[qty_i].strip())
+            if qty < 1:
+                continue
+            row = {"w": dims[0], "l": dims[1], "qty": qty}
+            if mat_i is not None and mat_i < len(cells) and cells[mat_i].strip():
+                row["material"] = cells[mat_i].strip()
+            out.append(row)
+    return out
+
+
 def render_text(tools_findings, tally, mat_findings, tools_path, mat_path):
     out = []
     total = len(tools_findings) + len(mat_findings)
@@ -213,6 +265,7 @@ def main(argv=None):
             "tally": tally,
             "unconfirmed_tools": tools_findings,
             "unmeasured_stock": mat_findings,
+            "sheet_offcuts": sheet_offcuts(args.materials) if os.path.exists(args.materials) else [],
             "total_findings": total,
             "census_complete": total == 0,
         }, indent=2))

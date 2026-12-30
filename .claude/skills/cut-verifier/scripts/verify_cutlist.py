@@ -245,6 +245,124 @@ def check_sheets(spec: dict) -> list[dict]:
     return out
 
 
+def _part_key(p: dict) -> str:
+    """How a layout names a sheet part: id, else name, else '<w>x<d>'.
+    (Same rule as sheet-optimizer's optimize_sheets.py — kept separate on purpose so
+    this check does not import the code it is checking.)"""
+    return str(p.get("id") or p.get("name") or f"{_fmt(p['w'])}x{_fmt(p['d'])}")
+
+
+def _guillotine_ok(rects: list, kerf: float) -> bool:
+    """True if the rectangles can be separated by edge-to-edge cuts alone: find a
+    straight line that crosses no part (with a kerf-wide gap), split, and recurse."""
+    if len(rects) <= 1:
+        return True
+    for lo, hi in ((0, 2), (1, 3)):            # split along x, then along y
+        order = sorted(rects, key=lambda r: r[lo])
+        reach = order[0][hi]
+        for i in range(1, len(order)):
+            if order[i][lo] >= reach + kerf - EPS:
+                return (_guillotine_ok(order[:i], kerf)
+                        and _guillotine_ok(order[i:], kerf))
+            reach = max(reach, order[i][hi])
+    return False
+
+
+def check_layout(spec: dict) -> list[dict]:
+    """Independent check of a `sheet_stock.layout` (as proposed by sheet-optimizer).
+    Re-derives from the placements alone — it does not trust the layout's own strips,
+    cut sequence or metrics: every part is the right size, sits inside its sheet, is a
+    kerf clear of its neighbours, respects its grain lock, is placed exactly `qty`
+    times, and the whole sheet comes apart with edge-to-edge (guillotine) cuts."""
+    out = []
+    sh = spec.get("sheet_stock") or {}
+    layout = sh.get("layout")
+    if not layout:
+        return out
+    kerf = spec.get("kerf", 0.125)
+    sw, sl = sh["sheet"]
+    parts = {_part_key(p): p for p in sh.get("parts", [])}
+    stock_left = []
+    for s in sh.get("on_hand", []):
+        stock_left += [(s["w"], s["l"])] * s.get("qty", 1)
+    placed: dict = {}
+    new_sheets = 0
+
+    def add(name: str, ok: bool, detail: str, corrected=None) -> None:
+        out.append({"check": "layout", "name": name, "ok": ok, "detail": detail,
+                    "corrected": None if ok else corrected})
+
+    for sheet in layout.get("sheets", []):
+        idx = sheet.get("index", "?")
+        w, l = sheet.get("size", [sw, sl])
+        trim = sheet.get("trim", 0)
+        problems = []
+        if sheet.get("source") == "on_hand":
+            for j, (ow, ol) in enumerate(stock_left):
+                if approx(ow, w) and approx(ol, l):
+                    del stock_left[j]
+                    break
+            else:
+                problems.append(f"no unused on-hand piece is {_fmt(w)}x{_fmt(l)}")
+        else:
+            new_sheets += 1
+            if not (approx(w, sw) and approx(l, sl)):
+                problems.append(f"new sheet is {_fmt(w)}x{_fmt(l)}, stock is {_fmt(sw)}x{_fmt(sl)}")
+        rects = []
+        for pl in sheet.get("placements", []):
+            key = pl.get("part")
+            x, y, dx, dy = pl["x"], pl["y"], pl["dx"], pl["dy"]
+            part = parts.get(key)
+            if part is None:
+                problems.append(f"{key!r} is not a sheet part")
+                continue
+            placed[key] = placed.get(key, 0) + 1
+            unrot = approx(dy, part["w"]) and approx(dx, part["d"])
+            rot = approx(dx, part["w"]) and approx(dy, part["d"])
+            if not (unrot or rot):
+                problems.append(f"{key} drawn {_fmt(dy)}x{_fmt(dx)}, "
+                                f"part is {_fmt(part['w'])}x{_fmt(part['d'])}")
+            grain = part.get("grain", "any")
+            if (grain == "w" and not unrot) or (grain == "d" and not rot):
+                problems.append(f"{key} is turned against its grain lock ({grain})")
+            if (x < trim - EPS or y < trim - EPS
+                    or x + dx > w - trim + EPS or y + dy > l - trim + EPS):
+                problems.append(f"{key} at ({_fmt(x)}, {_fmt(y)}) runs off the "
+                                f"{_fmt(w)}x{_fmt(l)} sheet")
+            rects.append((x, y, x + dx, y + dy, key))
+        for i in range(len(rects)):
+            for j in range(i + 1, len(rects)):
+                a, b = rects[i], rects[j]
+                apart = (b[0] >= a[2] + kerf - EPS or a[0] >= b[2] + kerf - EPS
+                         or b[1] >= a[3] + kerf - EPS or a[1] >= b[3] + kerf - EPS)
+                if not apart:
+                    problems.append(f"{a[4]} and {b[4]} overlap or are less than a "
+                                    f"{_fmt(kerf)} kerf apart")
+        if not problems and not _guillotine_ok(rects, kerf):
+            problems.append("parts cannot be separated with edge-to-edge cuts")
+        add(f"sheet {idx}", not problems,
+            f"{len(rects)} part(s) on a {_fmt(w)}x{_fmt(l)} {sheet.get('source', 'new')} sheet"
+            + ("" if not problems else " << " + "; ".join(problems[:4])
+               + (f" (+{len(problems) - 4} more)" if len(problems) > 4 else "")))
+
+    wrong = []
+    for key, part in parts.items():
+        got = placed.get(key, 0)
+        if got != part["qty"]:
+            wrong.append(f"{key}: placed {got}, need {part['qty']}")
+    add("every part placed", not wrong,
+        f"{sum(placed.values())} placements across {len(layout.get('sheets', []))} sheet(s)"
+        + ("" if not wrong else " << " + "; ".join(wrong)))
+
+    count = sh.get("count")
+    if count is not None:
+        ok = count >= new_sheets
+        add("sheet count", ok,
+            f"layout uses {new_sheets} new sheet(s); spec claims {count}"
+            + ("" if ok else " << not enough sheets"), new_sheets)
+    return out
+
+
 def report_firmness(spec: dict) -> list[dict]:
     """Not a pass/fail check — surfaces the firm-vs-estimate split (lesson #4)."""
     firm, estimate = [], []
@@ -280,6 +398,7 @@ def run(spec: dict) -> list[dict]:
     findings += check_captured(spec)
     findings += check_sticks(spec)
     findings += check_sheets(spec)
+    findings += check_layout(spec)
     findings += report_firmness(spec)
     return findings
 

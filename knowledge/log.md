@@ -1,5 +1,22 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-30
+* **Creation**: Added the `sheet-optimizer` skill — a kerf-aware, edge-to-edge
+  (guillotine) sheet layout planner that uses on-hand offcuts first, honours
+  per-part grain locks, returns the best few layouts with a tool-ordered cut
+  sequence and a to-scale house-style SVG per sheet, and re-plans after a mis-cut
+  from the stock actually left. `cut-verifier` gained an independent `layout`
+  check (fit, kerf clearance, grain, cuttability, part counts) and the render
+  gate a per-sheet `G-LAYOUT` check. No shipped spec or master was changed.
+* **Update**: Added a structured **Sheet offcuts** table to
+  [materials on hand](/shop/materials-on-hand.md) (empty — none on hand) so
+  leftovers recorded at close-out become stock for the next layout.
+* **Update**: Appended lesson **18** to
+  [lessons learned](/methods/lessons-learned.md) — a sheet count is earned by a
+  checked layout. Recorded in the [cubby benches](/projects/cubby-benches-2026.md)
+  doc that the Phase 2 parts lay out on 3 sheets, not the planned 4 (decision
+  open; the 4-ft spec and master still say 4).
+
 ## 2026-07-21
 * **Update**: Stove shelf design → **Rev 2** — re-pointed the anti-tip magnet
   tether to the range's **magnetic black rear backguard** (confirmed magnetic

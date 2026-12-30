@@ -3,7 +3,7 @@ type: Material Inventory
 title: Materials on hand
 description: Lumber and sheet-good stock in the shop, with planned allocations; consume this before buying.
 tags: [shop, materials, lumber, inventory]
-timestamp: 2026-07-21T00:00:00Z
+timestamp: 2026-12-30T00:00:00Z
 ---
 
 Rule for build planning: allocate from this list **first**, then shopping
@@ -23,6 +23,15 @@ list. When a project consumes stock, update this file and note it in
 | Qty | Material | Status |
 |---:|---|---|
 | 0 | 3/4 in plywood 4×8 | None on hand. Phase 1 requires 4 sheets (purchase). |
+
+# Sheet offcuts
+
+One row per keepable piece (≥ 12 × 12), **measured**. `W × L` in inches with the face
+grain running along `L`. `sheet-optimizer` uses these rows as on-hand stock before any new
+sheet (`audit_inventory.py --format json` → `sheet_offcuts`). None on hand yet.
+
+| Qty | Size (W × L, in) | Material | Source / notes |
+|---:|---|---|---|
 
 # Consumables (track loosely)
 

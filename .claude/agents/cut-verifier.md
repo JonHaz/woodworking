@@ -34,6 +34,9 @@ A compact verdict, not a transcript:
 - For each failure: the check name, the wrong number, and the corrected number the
   script computed (e.g. "captured: bottom shelf — spec 36, should be 34.5").
 - The yield summary: firm sheet/stick counts, on-hand stock consumed, new stock needed.
+- If the spec carries a `sheet_stock.layout`: the per-sheet `layout` findings — which
+  sheet failed and why (wrong size, off the sheet, under a kerf apart, grain lock, not
+  cuttable edge to edge, part count).
 - If PASS: one line naming which stack-ups and captured panels were verified.
 
 Return this to the orchestrator (`build-planner`). Never present a cut list yourself —

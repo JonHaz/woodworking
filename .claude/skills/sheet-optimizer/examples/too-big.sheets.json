@@ -1,0 +1,11 @@
+{
+  "project": "Fails on purpose — a part larger than the sheet",
+  "kerf": 0.125,
+  "sheet_stock": {
+    "sheet": [48, 96],
+    "parts": [
+      { "id": "panel", "w": 100, "d": 20, "qty": 1 },
+      { "id": "shelf", "w": 30, "d": 12, "qty": 2 }
+    ]
+  }
+}

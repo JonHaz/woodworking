@@ -1,0 +1,18 @@
+{
+  "project": "3ft stackable cubby bench — sheet stock for 6 benches (optimizer input)",
+  "units": "in",
+  "kerf": 0.125,
+  "tool_profile": { "breakdown": "track_saw", "rip_capacity": 24, "crosscut_capacity": 12 },
+  "sheet_stock": {
+    "name": "3/4 in plywood",
+    "sheet": [48, 96],
+    "thickness": 0.75,
+    "parts": [
+      { "id": "top",       "w": 36,    "d": 17,    "qty": 6,  "grain": "w", "fill": "top" },
+      { "id": "shelf",     "w": 34.5,  "d": 17,    "qty": 6,  "fill": "shelf" },
+      { "id": "side",      "w": 14.25, "d": 17,    "qty": 12, "fill": "side" },
+      { "id": "divider",   "w": 13.5,  "d": 16.25, "qty": 12, "fill": "div" },
+      { "id": "stretcher", "w": 34.5,  "d": 3,     "qty": 12, "fill": "str" }
+    ]
+  }
+}

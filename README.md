@@ -41,7 +41,10 @@ woodworking/
 │   └── project-template/      ← starting structure for the next project
 └── .claude/
     └── skills/
-        └── build-planner/     ← Claude skill: plan builds from shop knowledge
+        ├── build-planner/     ← Claude skill: plan builds from shop knowledge
+        ├── sheet-optimizer/   ← lay out sheet parts, cut order, re-plan after a mis-cut
+        ├── cut-verifier/      ← the gate: checks every number and layout closes
+        └── …                  ← intake, guides, bench coaching, close-out, inventory (see CLAUDE.md)
 ```
 
 ## Workflow for a new project

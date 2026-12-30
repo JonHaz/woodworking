@@ -33,6 +33,12 @@ Do not use this skill to design a piece (`build-planner`), to do cut-list arithm
 2. **Render the master** into `projects/<year>-<name>/guides/` following
    `references/house-visual-system.md` and `references/print-contract.md`. One
    self-contained file per size/variant — never a scattered set.
+   **Sheet cut diagrams are generated, not drawn by hand**, when the spec carries a
+   `sheet_stock.layout`: embed the output of
+   `python3 .claude/skills/sheet-optimizer/scripts/optimize_sheets.py <spec.json> --format svg`
+   (re-run on the spec the layout was applied to, so the figure matches it). Each figure
+   carries `data-scale` and `data-sheet`, which is what lets the gate check it. Render the
+   layout's `cut_sequence` as the cut-order steps; do not re-derive either.
 3. **Check the render:**
    `python3 scripts/verify_render.py --spec <spec.json> --guide <master.html> --format text`
    Use `--format json` when another skill or agent consumes the result. Add `--strict` to
@@ -59,12 +65,13 @@ Do not use this skill to design a piece (`build-planner`), to do cut-list arithm
 
 This skill is being built in stages. Done: the procedure above, the print contract, the
 trigger evals, and `scripts/verify_render.py` — the render gate, with a non-empty
-finding baseline and a `test_verify_render.py` regression test. Still to come, in order —
-a canonical style block extracted from the three shipped masters (so the visual system is
-one source, not "read a master and copy it"); an additive spec-schema extension driven by
-the gate's `G-GAP` census (part ids, rip widths, labelled crosscuts); and a generator for
-sheet cut diagrams that emits the machine-readable `data-scale` the gate's `R-SCALE`
-census is currently asking for.
+finding baseline and a `test_verify_render.py` regression test; the additive spec-schema
+extension the gate's `G-GAP` census asked for (`sheet_stock.layout`: part ids, rip widths,
+labelled crosscuts, sheet indices); a generator for sheet cut diagrams that emits
+`data-scale` (`sheet-optimizer`'s `--format svg`); and the per-sheet `G-LAYOUT` check that
+reads it. Still to come — a canonical style block extracted from the three shipped masters
+(so the visual system is one source, not "read a master and copy it"). The three shipped
+masters predate the layout field and keep their hand-drawn diagrams and `info` baseline.
 
 ## Common output template
 

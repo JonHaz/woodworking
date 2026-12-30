@@ -11,6 +11,10 @@ directory listings (no frontmatter, except the bundle root); links between conce
 - Subtract every piece the build consumed from the on-hand tables.
 - Add leftovers **with measured dimensions and quantity** (e.g. `2×4 offcut — 40-3/8 in ×2`).
   Never "some 2×4 left"; the next allocation reads these numbers literally.
+- **Sheet offcuts** go in the `# Sheet offcuts` table as `W × L` rows (grain along L),
+  measured — start from the `offcuts` the project's `sheet_stock.layout` predicted, then
+  correct each against the piece actually on the rack. Only pieces ≥ 12 × 12. These rows
+  are what the next build's `sheet_stock.on_hand` is filled from.
 - If a whole category is exhausted, leave the row with qty `0` or remove it, but say which
   in the log entry.
 

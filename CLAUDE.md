@@ -13,13 +13,14 @@ right one for the stage:
 | FOUNDATION | `shop-inventory` | skill + script | Confirm what tools and materials Jon actually owns; resolve `inferred` entries. |
 | PLAN | `project-intake` | skill | A vague idea needs scoping into a feasible brief. |
 | DESIGN | `build-planner` | skill (orchestrator) | Turn a scoped build into a dimensioned design. |
+| DESIGN | `sheet-optimizer` | skill + script | Lay out sheet parts on stock (offcuts first), earn the sheet count, give the cut order; re-plan after a mis-cut. |
 | DESIGN | `cut-verifier` | agent + script | Confirm the numbers close before anything is presented. |
 | BUILD | `guide-renderer` | agent + skill | Render the house-style print-ready HTML/SVG guides, and check a rendered master against its spec. |
 | BUILD | `build-companion` | skill | Coach the build at the bench; recover from off-spec cuts. |
 | LOOP | `shop-close-out` | skill | Feed a finished build back into the knowledge base. |
 
-Pipeline order: **project-intake → build-planner → cut-verifier (gate) →
-guide-renderer → build-companion → shop-close-out**, all resting on the
+Pipeline order: **project-intake → build-planner → sheet-optimizer →
+cut-verifier (gate) → guide-renderer → build-companion → shop-close-out**, all resting on the
 `shop-inventory` foundation. `build-planner` is the orchestrator: it emits
 a structured design spec (schema:
 `.claude/skills/cut-verifier/references/spec-schema.md`), gates it through
@@ -27,7 +28,8 @@ a structured design spec (schema:
 delegates guides to `guide-renderer`. `build-companion` then coaches the physical
 build, delegating any off-spec recovery math back to `cut-verifier`. The
 verifier's script is the source of truth for cut-list math — do not hand-estimate
-stack-ups or yields. `shop-inventory` keeps `tools.md`/`materials-on-hand.md`
+stack-ups or yields. `sheet-optimizer` only *proposes* a sheet layout; the verifier
+checks it from the placements alone, and a layout it has not passed is not a plan. `shop-inventory` keeps `tools.md`/`materials-on-hand.md`
 honest so the "confirmed tools only" rule below has teeth.
 
 ## Before generating ANY build plan, cut list, or design
@@ -67,7 +69,7 @@ Read, in order:
 
 ## Skill scripts
 
-- **Standard library only.** Both existing scripts import nothing outside stdlib,
+- **Standard library only.** The existing scripts import nothing outside stdlib,
   and `verify_cutlist.py` keeps even PyYAML lazy and optional behind a
   `ModuleNotFoundError` guard. Scripts are invoked as bare
   `python3 .claude/skills/<skill>/scripts/<name>.py` — there is no manifest, no

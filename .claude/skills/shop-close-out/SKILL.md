@@ -23,7 +23,9 @@ Work the checklist in `references/okf-closeout.md` in order. In brief:
 
 1. **Materials** — update `knowledge/shop/materials-on-hand.md`: subtract the stock the
    build consumed, and add leftovers **with measured sizes** (a 54-1/8 offcut, not "a bit
-   of 2×4"). Vague leftovers are useless to the next allocation.
+   of 2×4"). Vague leftovers are useless to the next allocation. Sheet offcuts go in the
+   `# Sheet offcuts` table as measured `W × L` rows — `sheet-optimizer` reads them as
+   on-hand stock for the next build.
 2. **Lessons** — append any new lesson to `knowledge/methods/lessons-learned.md`. Record
    what went wrong (or nearly did) and the rule that prevents it. **Append, never rewrite**
    — the history is the point. Keep the numbering continuing from the last item.

@@ -4,7 +4,7 @@ title: Stackable modular cubby benches (2026)
 description: Ten modular benches — six 3-ft and four 4-ft — that sit flush side-by-side and stack for storage.
 resource: https://github.com/JonHaz/woodworking/tree/main/projects/2026-stackable-cubby-benches
 tags: [furniture, plywood, modular, seating, active]
-timestamp: 2026-07-21T00:00:00Z
+timestamp: 2026-12-30T00:00:00Z
 status: phase-1-in-progress
 ---
 
@@ -22,7 +22,11 @@ no face frame, filled-and-sanded edges (no banding).
   3/4 ply + 3 new 2×4s + 8 on-hand 54 1/8 offcuts
   (see [materials](/shop/materials-on-hand.md)).
 - **Phase 2 — four 4-ft benches: planned.** 4 sheets (one per bench) + 6 new
-  2×4s.
+  2×4s. *Open (2026-12-30):* `sheet-optimizer` lays the same parts out on
+  **3 sheets** (tops, shelves and sides along the grain; layout passes the
+  verifier). Not adopted — the 4-ft spec and master still plan 4. Buying 3
+  leaves no spare panel for a mis-cut; decide before purchase, then re-apply the
+  layout to the spec and re-render the master.
 
 # Key numbers
 
@@ -43,6 +47,6 @@ build + assembly, safety) in `projects/2026-stackable-cubby-benches/guides/`:
 
 # Lessons fed back
 
-See [lessons-learned](/methods/lessons-learned.md) items 1–12 — nearly all
+See [lessons-learned](/methods/lessons-learned.md) items 1–12 and 18 — nearly all
 originated in this project's design review (captured-panel math, kerf
 allowance, spacer-block layout, top fastening, nesting-base stacking rules).

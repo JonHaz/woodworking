@@ -1,0 +1,19 @@
+{
+  "project": "Small shop shelf — uses on-hand offcuts before a new sheet (optimizer input)",
+  "units": "in",
+  "kerf": 0.125,
+  "sheet_stock": {
+    "name": "3/4 in plywood",
+    "sheet": [48, 96],
+    "price": 75,
+    "on_hand": [
+      { "w": 24, "l": 48, "qty": 1 },
+      { "w": 13.5, "l": 63.25, "qty": 1 }
+    ],
+    "parts": [
+      { "id": "side",  "w": 30, "d": 11.25, "qty": 2, "grain": "w" },
+      { "id": "shelf", "w": 22.5, "d": 11.25, "qty": 3 },
+      { "id": "back",  "w": 30, "d": 24, "qty": 1 }
+    ]
+  }
+}
